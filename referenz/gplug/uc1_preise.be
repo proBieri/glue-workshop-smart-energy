@@ -4,7 +4,7 @@
 # kein get_string — beides auf dem gPlug gescheitert). Heap beim Abruf: ~2 kB Text plus
 # eine Kopie des Tarifpuffers (576 B), danach frei.
 
-var UC1_URL = "https://api.bkw.ch/api/dyntariffs/v1/Tariffs/energyreturn"
+var UC1_URL = "https://api.bkw.ch/api/dyntariffs/v1/tariffs"
 var UC1_TMP = "/gplug_bkw.tmp"
 var UC1_DATEI = "/gplug_preise.json"
 var uc1_letzter = nil              # Zeit des letzten erfolgreichen Abrufs
@@ -79,7 +79,7 @@ def uc1_einlesen()
   var basis = gplug_tag0 * 96
   var n = 0
   uc1_eintraege(UC1_TMP, def (zeit, wert)
-    var t = tasmota.strptime(zeit, "%Y-%m-%dT%H:%M:%SZ")
+    var t = size(zeit) >= 19 ? tasmota.strptime(zeit[0 .. 18], "%Y-%m-%dT%H:%M:%S") : nil   # "…Z" oder "…+00:00"
     if t == nil return end
     var i = (t["epoch"] + tz) / 900 - basis
     if i < 0 || i > 287 return end
@@ -109,7 +109,7 @@ def uc1_abruf()
     if code == 200 && n > 0
       ok = uc1_einlesen()
     else
-      log("GPL: UC1 BKW-Abruf fehlgeschlagen, HTTP " + str(code), 2)
+      log("GPL: UC1 BKW-Abruf fehlgeschlagen, HTTP " + str(code) + ", write_file " + str(n), 2)
     end
   except .. as e, m
     log("GPL: UC1 Abruf: " + str(e) + " " + str(m), 2)

@@ -9,26 +9,29 @@ die Tarife für heute, oder ab 18 Uhr die Tarife für morgen.
 
 ## API
 
-- **URL**: `https://api.bkw.ch/api/dyntariffs/v1/Tariffs/energyreturn`
+- **URL**: `https://api.bkw.ch/api/dyntariffs/v1/tariffs`
+  (die frühere URL `…/v1/Tariffs/energyreturn` antwortet mit **HTTP 301**; `webclient` folgt Weiterleitungen nicht → immer die neue URL verwenden)
 - **Methode**: GET, keine Authentifizierung
 - **Antwort** (~21 kB, 96 Einträge, UTC; vor ~18 Uhr heute, danach morgen):
 
 ```json
 {
-  "publication_timestamp": "2026-10-30T20:40:00Z",
+  "publication_timestamp": "2026-10-30T16:00:00+00:00",
   "prices": [
     {
-      "start_timestamp": "2026-10-30T23:00:00Z",
-      "end_timestamp": "2026-10-30T23:15:00Z",
-      "feed_in": [ { "unit": "CHF_kWh", "value": 0.23 } ]
+      "start_timestamp": "2026-10-30T23:00:00+00:00",
+      "end_timestamp": "2026-10-30T23:15:00+00:00",
+      "feed_in": [ { "unit": "CHF_kWh", "value": 0.16947165599999997 } ]
     }
   ]
 }
 ```
 
-Beispiel einer echten Antwort (nur auf dem Notebook; im Agent-Container ausgeblendet, das Format oben genügt): `emulator/fixtures/bkw_energyreturn_2026-11-05.json`.
+Beispiel einer echten Antwort (nur auf dem Notebook; im Agent-Container ausgeblendet, das Format oben genügt): `emulator/fixtures/bkw_tariffs_2026-12-14.json` (ältere Form mit `Z`: `bkw_energyreturn_2026-11-05.json`).
 
 **Jede Viertelstunde hat einen eigenen Preis.** Die App darf keine Stundenpreise annehmen.
+
+**Zeitstempel**: UTC, als `…T23:00:00+00:00` oder `…T23:00:00Z` — die App muss beide Formen verstehen (nur die ersten 19 Zeichen auswerten). **Werte** können viele Nachkommastellen haben (`0.16947165599999997`).
 
 ## Daten
 

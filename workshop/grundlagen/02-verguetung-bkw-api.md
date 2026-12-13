@@ -14,18 +14,18 @@ Viertelstunde** Energie × Tarif rechnen — genau das macht unsere App.
 ## Die API
 
 ```
-GET https://api.bkw.ch/api/dyntariffs/v1/Tariffs/energyreturn
+GET https://api.bkw.ch/api/dyntariffs/v1/tariffs
 ```
 
 Keine Anmeldung, Antwort ~21 kB JSON:
 
 ```json
 {
-  "publication_timestamp": "2026-10-30T20:40:00Z",
+  "publication_timestamp": "2026-10-30T16:00:00+00:00",
   "prices": [
     {
-      "start_timestamp": "2026-10-30T23:00:00Z",
-      "end_timestamp": "2026-10-30T23:15:00Z",
+      "start_timestamp": "2026-10-30T23:00:00+00:00",
+      "end_timestamp": "2026-10-30T23:15:00+00:00",
       "feed_in": [ { "unit": "CHF_kWh", "value": 0.23 } ]
     },
     …  96 Einträge
@@ -35,12 +35,14 @@ Keine Anmeldung, Antwort ~21 kB JSON:
 
 - **96 Viertelstunden** eines Tages, Zeitstempel in **UTC**. Seit 05.11.2026 hat jede
   Viertelstunde einen eigenen Preis (vorher galt ein Preis für die ganze Stunde).
-  (`23:00Z` = 00:00 Uhr in der Schweiz im Winter, 01:00 im Sommer).
+  Seit Dezember 2026 mit `+00:00` statt `Z` am Ende; die alte URL `…/Tariffs/energyreturn`
+  leitet mit HTTP 301 um — der gPlug folgt dem nicht.
+  (`23:00 UTC` = 00:00 Uhr in der Schweiz im Winter, 01:00 im Sommer).
 - Vor ~18 Uhr kommt **heute**, danach **morgen**.
 - Preis in **CHF/kWh**; wir speichern Rp/kWh × 100 als Ganzzahl (0.223 CHF → 2230).
 
-Ausprobieren: `curl -s https://api.bkw.ch/api/dyntariffs/v1/Tariffs/energyreturn | head -30`
-Gespeicherte echte Antwort: `emulator/fixtures/bkw_energyreturn_2026-11-05.json`.
+Ausprobieren: `curl -s https://api.bkw.ch/api/dyntariffs/v1/tariffs | head -30`
+Gespeicherte echte Antwort: `emulator/fixtures/bkw_tariffs_2026-12-14.json` (ältere Form mit `Z`: `bkw_energyreturn_2026-11-05.json`).
 
 ## Die wichtigste Lektion: 21 kB sind auf dem gPlug viel
 

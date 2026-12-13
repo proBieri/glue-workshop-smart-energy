@@ -62,6 +62,15 @@ class Log:
 log = Log()
 
 
+class _KeineWeiterleitung(urllib.request.HTTPRedirectHandler):
+    """Wie webclient auf dem gPlug: 301/302 nicht folgen, sondern den Code melden."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OHNE_WEITERLEITUNG = urllib.request.build_opener(_KeineWeiterleitung)
+
+
 class Berry:
     """Ein Berry-Prozess mit der App; Anfragen laufen strikt nacheinander."""
 
@@ -127,7 +136,7 @@ class Berry:
             r = urllib.request.Request(req["url"], method=req.get("method", "GET"),
                                        data=(req.get("payload") or "").encode() or None,
                                        headers=req.get("headers") or {})
-            with urllib.request.urlopen(r, timeout=15) as resp:
+            with _OHNE_WEITERLEITUNG.open(r, timeout=15) as resp:
                 body = resp.read()
                 reply["code"] = resp.status
         except urllib.error.HTTPError as e:

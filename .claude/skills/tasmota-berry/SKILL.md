@@ -412,7 +412,7 @@ end
 # Aufruf: demo_eintraege("/demo.tmp", def (zeit, wert) … end)  → Anzahl Einträge
 ```
 
-Zeitstempel `"2026-11-11T09:00:00Z"` → Sekunden: `tasmota.strptime(zeit, "%Y-%m-%dT%H:%M:%SZ")["epoch"]` (UTC).
+Zeitstempel `"2026-11-11T09:00:00Z"` oder `"2026-11-11T09:00:00+00:00"` → Sekunden: `tasmota.strptime(zeit[0 .. 18], "%Y-%m-%dT%H:%M:%S")["epoch"]` (UTC; nur die ersten 19 Zeichen — mit `"…%SZ"` liefert `strptime` bei `+00:00` `nil`).
 
 Dateien der App selbst (z.B. `gplug_ui.html` in der `.tapp`): `tasmota.wd` ist nur
 **beim Laden** gesetzt — sofort in eine globale Variable übernehmen:

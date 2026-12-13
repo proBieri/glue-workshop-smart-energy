@@ -300,7 +300,7 @@ var _EMU_BKW_PROFILE = [   # Rp/kWh je Stunde, Form eines typischen Herbsttages
 
 def _emu_iso(utc)
   var t = _emu_time_dump(utc)
-  return string.format("%04i-%02i-%02iT%02i:%02i:%02iZ", t['year'], t['month'], t['day'], t['hour'], t['min'], t['sec'])
+  return string.format("%04i-%02i-%02iT%02i:%02i:%02i+00:00", t['year'], t['month'], t['day'], t['hour'], t['min'], t['sec'])
 end
 
 def _emu_bkw_fixture(local_day, publish_utc)
@@ -511,6 +511,10 @@ class _Emu
       return [reply['code'], body]
     end
     # fixture: BKW-API simulieren, alles andere 404
+    if string.find(url, "api.bkw.ch/api/dyntariffs/v1/Tariffs/energyreturn") >= 0
+      print("EMU: webclient " + method + " " + url + " -> 301 (alte URL, Weiterleitung auf /api/dyntariffs/v1/tariffs — webclient folgt nicht)")
+      return [301, ""]
+    end
     if string.find(url, "api.bkw.ch/api/dyntariffs") >= 0
       var loc = self.local()
       var day = loc / 86400
@@ -648,6 +652,10 @@ class _EmuTasmota
   def strptime(s, fmt)
     # nur "%Y-%m-%dT%H:%M:%S" (und Varianten mit Leerzeichen) — wie auf dem Gerät: epoch ohne Zeitzone
     if size(s) < 19 return nil end
+    # Literal nach %S (z.B. "Z") muss passen, sonst nil wie strptime() der C-Bibliothek
+    var k = string.find(fmt, "%S")
+    var lit = k >= 0 ? fmt[k + 2 ..] : ""
+    if size(lit) > 0 && s[19 ..][0 .. size(lit) - 1] != lit return nil end
     var y = int(s[0..3]) var mo = int(s[5..6]) var d = int(s[8..9])
     var h = int(s[11..12]) var mi = int(s[14..15]) var se = int(s[17..18])
     var ep = _emu_days_from_civil(y, mo, d) * 86400 + h * 3600 + mi * 60 + se
